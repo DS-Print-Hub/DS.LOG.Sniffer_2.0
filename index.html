@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS.LOG.Sniffer</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: Arial, sans-serif;
+    }
+
+    .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .panel.gray { background: #f3f4f6; }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .logo-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 22px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(90deg, #ecfeff 0%, #fdf2f8 50%, #f5f3ff 100%);
+    }
+
+    .logo-text {
+      text-align: center;
+      font-size: 40px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #22d3ee 0%, #ec4899 50%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .button-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .upload-label, .refresh-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #000;
+      cursor: pointer;
+      min-width: 220px;
+    }
+
+    .upload-label { background: #d1d5db; }
+    .refresh-button { background: #f3f4f6; min-width: 90px; }
+    input[type="file"] { display: none; }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d1d5db;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .printer-top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      position: relative;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      min-height: 74px;
+    }
+
+    .card-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      padding-right: 20px;
+    }
+
+    .card-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+      word-break: break-word;
+    }
+
+    .info-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #d1d5db;
+      color: #6b7280;
+      font-size: 11px;
+      line-height: 15px;
+      text-align: center;
+      cursor: help;
+      background: #f9fafb;
+      font-weight: 700;
+    }
+
+    .lamp-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #9ca3af;
+      margin-top: 8px;
+    }
+
+    .cost-panel {
+      grid-column: 3 / span 2;
+      grid-row: 1 / span 4;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cost-title {
+      font-size: 16px;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d1d5db;
+    }
+
+    .cost-placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 14px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .footer {
+      margin-top: 4px;
+      text-align: center;
+      font-size: 11px;
+      color: #6b7280;
+      padding-top: 6px;
+    }
+
+    .footer button {
+      border: none;
+      background: transparent;
+      color: #2563eb;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .roadmap { display: none; }
+
+    .roadmap-page {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .roadmap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .roadmap-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .back-button {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      background: #f3f4f6;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 22px;
+      padding-left: 28px;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: #d1d5db;
+    }
+
+    .timeline-item {
+      position: relative;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -28px;
+      top: 18px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 1px #d1d5db;
+    }
+
+    .timeline-version {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .timeline-text {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    @media (max-width: 900px) {
+      .header-grid, .grid, .printer-top-grid {
+        grid-template-columns: 1fr;
+      }
+      .cost-panel {
+        grid-column: auto;
+        grid-row: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div id="appView">
+      <div class="panel">
+        <div class="header-grid">
+          <div class="logo-box"><div class="logo-text">DS.LOG.Sniffer</div></div>
+          <div class="button-column">
+            <div class="button-row">
+              <label class="upload-label">⤴ Printer.Log upload<input id="printerLog" type="file" accept=".log,.txt" /></label>
+              <button class="refresh-button" onclick="resetPrinterLog()">Refresh</button>
+            </div>
+            <div class="button-row">
+              <label class="upload-label">⤴ PPU.Log upload<input id="ppuLog" type="file" accept=".log,.txt" /></label>
+              <button class="refresh-button" onclick="resetPPULog()">Refresh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel gray">
+        <div class="panel-title">P17.Printer.LOG</div>
+        <div class="printer-top-grid">
+          <div class="card"><span class="info-badge" title="Material used for the print job.">i</span><div class="card-label">▣ Material</div><div id="material" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Serial number of the printer device.">i</span><div class="card-label">▣ Device SN</div><div id="deviceSN" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Measured resin penetration depth.">i</span><div class="card-label">○ Penetration Depth</div><div id="penetrationDepth" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Scaling factor used for material compensation.">i</span><div class="card-label">○ Material Scaling factor</div><div id="materialScaling" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Critical exposure dose from the material profile.">i</span><div class="card-label">○ Critical Dose</div><div id="criticalDose" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Layer thickness used for the job.">i</span><div class="card-label">▤ Slice thickness</div><div id="sliceThickness" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Minimum overcuring compensation value.">i</span><div class="card-label">○ Min. Overcuring</div><div id="minOvercuring" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Configured burn-in depth from the log.">i</span><div class="card-label">○ Burn-In Depth</div><div id="burnInDepth" class="card-value">-</div></div>
+
+          <div class="cost-panel">
+            <div class="cost-title">Cost Calculation</div>
+            <div class="card"><div class="card-label">○ Material consumption</div><div id="materialConsumption" class="card-value">-</div></div>
+            <div class="cost-placeholder">Cost calculation features are coming soon in a future update.</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Maximum light power density from the log.">i</span><div class="card-label">○ Max. Light Power Density</div><div id="maxLPD" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Number of slices printed with max light power.">i</span><div class="card-label">▤ Slices @ Max. Light Power Density</div><div id="maxLPDSlices" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Exposure time at maximum light power density.">i</span><div class="card-label">◷ Exposure @ Max. Light Power Density</div><div id="maxLPDExposure" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Calculated pure exposure time from max and reduced LPD slices.">i</span><div class="card-label">◷ Pure exposure time</div><div id="pureExposure" class="card-value">-</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Reduced light power density for critical areas.">i</span><div class="card-label">○ Reduced LPD for critical features</div><div id="reducedLPD" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Number of slices printed with reduced LPD.">i</span><div class="card-label">▤ Slices @ Reduced LPD</div><div id="reducedLPDSlices" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Exposure time used with reduced LPD.">i</span><div class="card-label">◷ Exposure @ Reduced LPD for critical features</div><div id="reducedLPDExposure" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Job duration minus calculated pure exposure time.">i</span><div class="card-label">◷ Total process time</div><div id="processTime" class="card-value">-</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Shows if special treatment is enabled.">i</span><div class="card-label">● Special Treatment for critical features</div><div id="specialTreatment" class="lamp-dot"></div></div>
+          <div class="card"><span class="info-badge" title="Total number of slices detected in the log.">i</span><div class="card-label">▤ Slice total</div><div id="sliceTotal" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Average exposure time per slice.">i</span><div class="card-label">◷ Exposure time / Slice</div><div id="avgExposure" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Combined print and process movement duration.">i</span><div class="card-label">◷ Total Print &amp; Process Movement Time</div><div id="totalExposure" class="card-value">-</div></div>
+        </div>
+
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Calculated height per hour.">i</span><div class="card-label">○ Build rate</div><div id="buildRate" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Calculated from slice total and slice thickness.">i</span><div class="card-label">○ Restoration height</div><div id="restorationHeight" class="card-value">-</div></div>
+          <div></div>
+          <div class="card"><span class="info-badge" title="Total job duration from machining ended.">i</span><div class="card-label">◷ Job done</div><div id="jobDone" class="card-value">-</div></div>
+        </div>
+      </section>
+
+      <section class="panel gray">
+        <div class="panel-title">PPU.LOG.</div>
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Material name from the PPU log.">i</span><div class="card-label">▣ Material</div><div id="ppuMaterial" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Shows if nitrogen is mandatory.">i</span><div class="card-label">● N2</div><div id="ppuN2" class="lamp-dot"></div></div>
+          <div></div><div></div>
+        </div>
+        <div class="grid">
+          <div class="card"><span class="info-badge" title="Basin volume from the PPU log.">i</span><div class="card-label">○ Basin Volume</div><div id="ppuBasin" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Wet surface area from the PPU log.">i</span><div class="card-label">○ Wet Surface Area</div><div id="ppuWet" class="card-value">-</div></div>
+          <div class="card"><span class="info-badge" title="Preheat temperature in °C.">i</span><div class="card-label">○ Temp.</div><div id="ppuTemp" class="card-value">-</div></div>
+          <div></div>
+        </div>
+      </section>
+
+      <div class="footer">Created by Erik • Powered by Primeprint Team • v2.0 • <button onclick="showRoadmap()">Roadmap</button></div>
+    </div>
+
+    <div id="roadmapView" class="roadmap">
+      <div class="roadmap-page">
+        <div class="roadmap-header"><h2 class="roadmap-title">DS.LOG.Sniffer Roadmap</h2><button class="back-button" onclick="showApp()">Back to app</button></div>
+        <div class="timeline">
+          <div class="timeline-line"></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-version">Version 1.0</div><p class="timeline-text">Initial release with Printer.LOG and PPU.LOG support, automatic log parsing, exposure analysis, build-rate calculations, refresh buttons and live evaluation panels.</p></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-version">Version 2.0</div><p class="timeline-text">Major UI redesign with optimized panel layout, tooltip system, roadmap page, exposure-time calculations, process-time calculations, penetration depth, critical dose, reduced LPD analysis, restoration height, material consumption and future cost-calculation integration.</p></div>
+          <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-version">Coming Soon</div><p class="timeline-text">Rework of the Printer.LOG analysis section, expanded PPU.LOG evaluation, improved info descriptions and tooltips, detailed print-job cost calculation, machine movement analysis, advanced process timing and additional print metrics.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function cleanUnits(value) {
+      return String(value || '').trim().replace(/Âµm/g, 'µm').replace(/Â³/g, '³').trim();
+    }
+
+    function setText(id, value) { $(id).textContent = value || '-'; }
+
+    function setLamp(id, value) {
+      const normalized = String(value || '').trim().toLowerCase();
+      let color = '#9ca3af';
+      if (normalized === 'true' || normalized === '1') color = '#22c55e';
+      if (normalized === 'false' || normalized === '0') color = '#ef4444';
+      $(id).style.background = color;
+    }
+
+    function formatSeconds(totalSeconds) {
+      if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return null;
+      const rounded = Math.round(totalSeconds);
+      const hours = Math.floor(rounded / 3600);
+      const minutes = Math.floor((rounded % 3600) / 60);
+      const seconds = rounded % 60;
+      if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+      if (minutes > 0) return `${minutes}m ${seconds}s`;
+      return `${seconds}s`;
+    }
+
+    function formatFixedSeconds(totalSeconds) {
+      if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return null;
+      return `${totalSeconds.toFixed(2)} s`;
+    }
+
+    function parseDurationToSeconds(value, unit) {
+      return unit.toLowerCase() === 'ms' ? value / 1000 : value;
+    }
+
+    function parseMachiningEndedSeconds(line) {
+      if (!/SiCCAMJobBase::finalize\(\).*machining ended/i.test(line)) return null;
+      const colonMatch = line.match(/(\d+):(\d+)\s*min/i);
+      if (colonMatch) return Number(colonMatch[1]) * 60 + Number(colonMatch[2]);
+      const decimalMatch = line.match(/([0-9]+(?:\.[0-9]+)?)\s*min/i);
+      if (decimalMatch) return Math.round(Number(decimalMatch[1]) * 60);
+      return null;
+    }
+
+    function parsePrinterLog(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+      const sliceNumbers = new Set();
+      const exposureTimes = [];
+      const machiningEndedMatches = [];
+      const perSlice = new Map();
+      const info = {};
+      let totalDoSeconds = 0;
+      let currentFinalizeSlice = null;
+
+      for (const line of lines) {
+        const genericSliceMatch = line.match(/Slice\s+#(\d+)/i);
+        if (genericSliceMatch) sliceNumbers.add(Number(genericSliceMatch[1]));
+
+        const finalizeSliceMatch = line.match(/Slice image #(\d+)/i);
+        if (finalizeSliceMatch) {
+          currentFinalizeSlice = Number(finalizeSliceMatch[1]);
+          sliceNumbers.add(currentFinalizeSlice);
+          if (!perSlice.has(currentFinalizeSlice)) perSlice.set(currentFinalizeSlice, { slice: currentFinalizeSlice, lpd: null, exposure: null });
+        }
+
+        const materialMatch = line.match(/Material:\s+'([^']+)'/i);
+        if (materialMatch && !info.material) info.material = materialMatch[1];
+
+        const materialConsumptionMatch = line.match(/Material consumption:\s*([^\r\n]+)/i);
+        if (materialConsumptionMatch && !info.materialConsumption) info.materialConsumption = cleanUnits(materialConsumptionMatch[1]);
+
+        const deviceSNMatch = line.match(/Device SN:\s*([^\r\n]+)/i);
+        if (deviceSNMatch && !info.deviceSN) info.deviceSN = deviceSNMatch[1].trim();
+
+        const sliceThicknessMatch = line.match(/Slice thickness:\s*([0-9.]+)/i);
+        if (sliceThicknessMatch && !info.sliceThickness) info.sliceThickness = `${Number(sliceThicknessMatch[1]).toFixed(2)} µm`;
+
+        const materialScalingMatch = line.match(/Material Scaling factor \(x\/y\):\s*([^\r\n]+)/i);
+        if (materialScalingMatch && !info.materialScalingFactor) info.materialScalingFactor = materialScalingMatch[1].trim();
+
+        const burnInDepthMatch = line.match(/Burn-In Depth:\s*([^\r\n]+)/i);
+        if (burnInDepthMatch && !info.burnInDepth) info.burnInDepth = cleanUnits(burnInDepthMatch[1]);
+
+        const minOvercuringMatch = line.match(/Min\. Overcuring:\s*([^\r\n]+)/i);
+        if (minOvercuringMatch && !info.minOvercuring) info.minOvercuring = cleanUnits(minOvercuringMatch[1]);
+
+        const penetrationDepthMatch = line.match(/Penetration Depth:\s*([^\r\n]+)/i);
+        if (penetrationDepthMatch && !info.penetrationDepth) info.penetrationDepth = cleanUnits(penetrationDepthMatch[1]);
+
+        const criticalDoseMatch = line.match(/Critical Dose:\s*([^\r\n]+)/i);
+        if (criticalDoseMatch && !info.criticalDose) info.criticalDose = cleanUnits(criticalDoseMatch[1]);
+
+        const reducedLPDMatch = line.match(/Reduced LPD for critical features:\s*([0-9.]+)/i);
+        if (reducedLPDMatch && !info.reducedLPDForCriticalFeatures) info.reducedLPDForCriticalFeatures = `${Number(reducedLPDMatch[1]).toFixed(2)} mW/cm²`;
+
+        const specialTreatmentMatch = line.match(/Special Treatment for critical features:\s*([^\r\n]+)/i);
+        if (specialTreatmentMatch && !info.specialTreatment) info.specialTreatment = specialTreatmentMatch[1].trim();
+
+        const maxLPDMatch = line.match(/Max\. Light Power Density:\s*([0-9.]+)/i);
+        if (maxLPDMatch && !info.maxLPD) info.maxLPD = `${Number(maxLPDMatch[1]).toFixed(2)} mW/cm²`;
+
+        const timeTrackerMatch = line.match(/SiCCAMProcessBase::Do:\s*([0-9.]+)(ms|s)\s*\(process:\s*([0-9.]+)(ms|s)\)/i);
+        if (timeTrackerMatch) totalDoSeconds += parseDurationToSeconds(Number(timeTrackerMatch[1]), timeTrackerMatch[2]);
+
+        const machiningEndedSeconds = parseMachiningEndedSeconds(line);
+        if (machiningEndedSeconds !== null) machiningEndedMatches.push(machiningEndedSeconds);
+
+        if (currentFinalizeSlice !== null) {
+          const lpdMatch = line.match(/Light Power Density:\s*([0-9.]+)mW\/cm/i);
+          if (lpdMatch) {
+            const entry = perSlice.get(currentFinalizeSlice) || { slice: currentFinalizeSlice, lpd: null, exposure: null };
+            entry.lpd = Number(lpdMatch[1]);
+            perSlice.set(currentFinalizeSlice, entry);
+          }
+
+          const exposureMatch = line.match(/Exposure Time:\s*([0-9.]+)s/i);
+          if (exposureMatch) {
+            const exposure = Number(exposureMatch[1]);
+            exposureTimes.push(exposure);
+            const entry = perSlice.get(currentFinalizeSlice) || { slice: currentFinalizeSlice, lpd: null, exposure: null };
+            entry.exposure = exposure;
+            perSlice.set(currentFinalizeSlice, entry);
+          }
+        }
+      }
+
+      let totalExposureSeconds = exposureTimes.reduce((sum, value) => sum + value, 0);
+      for (const line of lines) {
+        const match = line.match(/real total time was ([0-9.]+)s/i);
+        if (match) { totalExposureSeconds = Number(match[1]); break; }
+      }
+
+      const slicesData = Array.from(perSlice.values()).filter(item => item.lpd !== null && item.exposure !== null);
+      const maxLPDValue = info.maxLPD ? Number.parseFloat(info.maxLPD) : null;
+      const reducedLPDValue = info.reducedLPDForCriticalFeatures ? Number.parseFloat(info.reducedLPDForCriticalFeatures) : null;
+
+      let maxLPDExposure = null, maxLPDSliceCount = 0;
+      if (maxLPDValue !== null && Number.isFinite(maxLPDValue)) {
+        const matches = slicesData.filter(item => item.lpd === maxLPDValue);
+        maxLPDSliceCount = matches.length;
+        if (matches.length > 0) maxLPDExposure = matches[0].exposure;
+      }
+
+      let reducedLPDExposure = null, reducedLPDSliceCount = 0;
+      if (reducedLPDValue !== null && Number.isFinite(reducedLPDValue)) {
+        const matches = slicesData.filter(item => item.lpd === reducedLPDValue && item.slice > 30);
+        reducedLPDSliceCount = matches.length;
+        if (matches.length > 0) reducedLPDExposure = matches[0].exposure;
+      }
+
+      let effectiveDoSeconds = totalDoSeconds;
+      if (machiningEndedMatches.length >= 2) effectiveDoSeconds = machiningEndedMatches[1];
+      else if (machiningEndedMatches.length === 1) effectiveDoSeconds = machiningEndedMatches[0];
+
+      const slicesCount = sliceNumbers.size;
+      let sliceThicknessUm = null;
+      if (info.sliceThickness) {
+        const match = info.sliceThickness.match(/([0-9.]+)/);
+        if (match) sliceThicknessUm = Number(match[1]);
+      }
+
+      const restorationHeightUm = slicesCount > 0 && sliceThicknessUm !== null ? slicesCount * sliceThicknessUm : null;
+      const buildRate = restorationHeightUm !== null && effectiveDoSeconds > 0 ? restorationHeightUm / 1000 / (effectiveDoSeconds / 3600) : null;
+      const maxExposure = (maxLPDExposure || 0) * maxLPDSliceCount;
+      const reducedExposure = (reducedLPDExposure || 0) * reducedLPDSliceCount;
+      const pureExposureSeconds = maxExposure + reducedExposure;
+      const effectiveProcessSeconds = Math.max(0, effectiveDoSeconds - pureExposureSeconds);
+      const avgExposureSeconds = slicesCount > 0 ? totalExposureSeconds / slicesCount : null;
+
+      setText('material', info.material);
+      setText('deviceSN', info.deviceSN);
+      setText('penetrationDepth', info.penetrationDepth);
+      setText('materialScaling', info.materialScalingFactor);
+      setText('criticalDose', info.criticalDose);
+      setText('sliceThickness', info.sliceThickness);
+      setText('minOvercuring', info.minOvercuring);
+      setText('burnInDepth', info.burnInDepth);
+      setText('materialConsumption', info.materialConsumption);
+      setText('maxLPD', info.maxLPD);
+      setText('maxLPDSlices', maxLPDSliceCount > 0 ? String(maxLPDSliceCount) : null);
+      setText('maxLPDExposure', formatFixedSeconds(maxLPDExposure));
+      setText('pureExposure', formatSeconds(pureExposureSeconds));
+      setText('reducedLPD', info.reducedLPDForCriticalFeatures);
+      setText('reducedLPDSlices', reducedLPDSliceCount > 0 ? String(reducedLPDSliceCount) : null);
+      setText('reducedLPDExposure', formatFixedSeconds(reducedLPDExposure));
+      setText('processTime', formatSeconds(effectiveProcessSeconds));
+      setLamp('specialTreatment', info.specialTreatment);
+      setText('sliceTotal', slicesCount > 0 ? String(slicesCount) : null);
+      setText('avgExposure', formatFixedSeconds(avgExposureSeconds));
+      setText('totalExposure', formatSeconds(totalExposureSeconds));
+      setText('buildRate', buildRate !== null ? `${buildRate.toFixed(2)} mm/h` : null);
+      setText('restorationHeight', restorationHeightUm !== null ? `${(restorationHeightUm / 1000).toFixed(2)} mm` : null);
+      setText('jobDone', formatSeconds(effectiveDoSeconds));
+    }
+
+    function parsePPULog(text) {
+      const materialNameMatch = text.match(/"MaterialName"\s*:\s*"([^"]+)"/i);
+      const basinVolumeMatch = text.match(/"BasinVolume"\s*:\s*([^,\r\n]+)/i);
+      const n2MandatoryMatch = text.match(/"N2Mandatory"\s*:\s*([^,\r\n]+)/i);
+      const wetSurfaceAreaMatch = text.match(/"WetSurfaceArea"\s*:\s*([^,\r\n]+)/i);
+      const preHeatTempMatch = text.match(/"PreHeatTemp"\s*:\s*([^,\r\n]+)/i);
+
+      setText('ppuMaterial', materialNameMatch ? materialNameMatch[1] : null);
+      setLamp('ppuN2', n2MandatoryMatch ? n2MandatoryMatch[1].trim() : null);
+      setText('ppuBasin', basinVolumeMatch ? basinVolumeMatch[1].trim() : null);
+      setText('ppuWet', wetSurfaceAreaMatch ? wetSurfaceAreaMatch[1].trim() : null);
+      if (preHeatTempMatch) {
+        const raw = preHeatTempMatch[1].trim();
+        const num = Number(raw);
+        setText('ppuTemp', Number.isFinite(num) ? `${Math.round(num)} °C` : raw);
+      }
+    }
+
+    $('printerLog').addEventListener('change', async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      parsePrinterLog(await file.text());
+    });
+
+    $('ppuLog').addEventListener('change', async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      parsePPULog(await file.text());
+    });
+
+    function resetPrinterLog() {
+      $('printerLog').value = '';
+      location.reload();
+    }
+
+    function resetPPULog() {
+      $('ppuLog').value = '';
+      location.reload();
+    }
+
+    function showRoadmap() {
+      $('appView').style.display = 'none';
+      $('roadmapView').style.display = 'block';
+    }
+
+    function showApp() {
+      $('roadmapView').style.display = 'none';
+      $('appView').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
